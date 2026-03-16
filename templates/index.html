@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开局9个币</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部导航 -->
+    <nav class="topnav">
+      <a href="#" class="nav-logo">开局9个币</a>
+      <div class="nav-links">
+        <a href="#" class="nav-link active" data-page="overview">概览</a>
+        <a href="#" class="nav-link" data-page="daily">今日操作</a>
+        <a href="#" class="nav-link" data-page="log">城市日志</a>
+        <a href="#" class="nav-link" data-page="multi" id="navMulti">多人同局</a>
+      </div>
+      <button type="button" class="nav-theme" id="themeToggle" title="切换主题" aria-label="切换主题">🌓</button>
+      <button type="button" class="nav-theme" id="settingsBtn" title="设置" aria-label="设置">⚙️</button>
+      <button type="button" class="nav-theme" id="muteBtn" title="音效开关" aria-label="音效">🔊</button>
+      <div class="nav-stats">
+        <span class="nav-stat">第 <strong id="year">1</strong> 年 <strong id="month">1</strong> 月 <strong id="day">1</strong> 日</span>
+        <span class="nav-stat"><strong id="coins">9</strong> 币</span>
+        <span class="nav-stat"><strong id="attribute">100</strong> 属性</span>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- 页1：概览 -->
+      <section id="page-overview" class="page active">
+        <div class="overview-hero">
+          <div class="overview-cards">
+            <div class="overview-card overview-date">
+              <span class="overview-label">当前日期</span>
+              <span class="overview-value">第 <strong id="overviewYear">1</strong> 年 <strong id="overviewMonth">1</strong> 月 第 <strong id="overviewDay">1</strong> 日</span>
+            </div>
+            <div class="overview-card overview-survive">
+              <span class="overview-label">存活天数</span>
+              <span class="overview-value"><strong id="overviewDaysSurvived">0</strong></span>
+            </div>
+            <div class="overview-card overview-coins">
+              <span class="overview-label">硬币</span>
+              <span class="overview-value"><strong id="overviewCoins">9</strong></span>
+            </div>
+            <div class="overview-card overview-attr">
+              <span class="overview-label">属性</span>
+              <span class="overview-value"><strong id="overviewAttribute">100</strong></span>
+            </div>
+          </div>
+          <div class="overview-badges" id="overviewBadges"></div>
+          <div class="overview-progress" id="overviewProgress"></div>
+          <div class="overview-summary" id="overviewSummary"></div>
+          <div class="overview-achievements" id="overviewAchievements"></div>
+          <div class="month-warning" id="monthWarning"></div>
+          <a href="#" class="btn-hero" data-goto="daily">开始今日</a>
+          <button type="button" class="btn-quick-day" id="quickDayBtn">快捷一天（打工+不投币）</button>
+          <a href="#" class="btn-multi-entry" data-goto="multi">多人同局（最多9人）</a>
+        </div>
+      </section>
+
+      <!-- 多人入口：创建/邀请码/匹配 -->
+      <section id="page-multi" class="page">
+        <div class="page-head">
+          <h1 class="page-title">多人同局</h1>
+          <p class="page-desc">最多9人，同处一局，选好准备后房主提交结算；符合条件可参加选举，仅1人中举。</p>
+        </div>
+        <div class="multi-actions">
+          <button type="button" id="btnCreateRoom" class="btn-primary">创建房间</button>
+          <div class="multi-join">
+            <input type="text" id="inviteCodeInput" placeholder="邀请码" maxlength="6" />
+            <button type="button" id="btnJoinByCode">邀请码加入</button>
+          </div>
+          <button type="button" id="btnMatch" class="btn-secondary">匹配（房间列表）</button>
+        </div>
+        <div id="matchRoomList" class="match-room-list"></div>
+        <div class="multi-how" id="multiHow">
+          <h3>如何让另一台设备一起玩</h3>
+          <ol>
+            <li>在<strong>本机</strong>先运行 <code>python app.py</code>，用浏览器打开本游戏。</li>
+            <li><strong>另一台设备</strong>（手机/电脑）连同一 WiFi 后，在浏览器地址栏输入：<br /><strong id="multiJoinUrl" class="multi-join-url"></strong></li>
+            <li>本机点「创建房间」，记下<strong>邀请码</strong>；另一台设备点「邀请码加入」并输入该邀请码。</li>
+          </ol>
+          <p class="multi-hint">若另一台设备打不开上述地址，请检查本机防火墙是否放行 5000 端口，或在本机命令行用 <code>ipconfig</code>（Windows）/ <code>ifconfig</code>（Mac/Linux）查看本机 IP 后使用 http://本机IP:5000</p>
+        </div>
+        <p class="multi-hint" id="multiHint">创建后可将邀请码发给好友；每人选好职业与投币后点「准备」，房主点「提交结算」。</p>
+      </section>
+
+      <!-- 页2：今日操作 -->
+      <section id="page-daily" class="page">
+        <div class="page-head">
+          <h1 class="page-title">今日操作</h1>
+          <p class="page-desc">选择收入、投币与结束本日</p>
+        </div>
+        <div class="month-warning" id="monthWarningDaily"></div>
+
+        <section class="panel income-panel">
+          <h2><span class="panel-icon">💰</span>今日收入</h2>
+          <p class="hint">打工+1币 / 氪金=花1币+属性 / 在家族工作+2币（与联盟冲突）；印制权每日+9币</p>
+          <div class="job-row" id="jobRow"></div>
+          <div class="family-row" id="familyRow">
+            <label>选择效力的家族（与联盟互斥）：</label>
+            <div class="family-btns" id="familyBtns"></div>
+          </div>
+        </section>
+
+        <section class="panel slot-panel">
+          <h2><span class="panel-icon">🎰</span>投币机</h2>
+          <p class="hint">9台机器，每次选1台投任意金币。可根据现场人流与旁人谈话再决定投哪台。总投币最多的机台获胜（且不能是平民投币最多的那台）。</p>
+          <p class="last-winning" id="lastWinning"></p>
+          <div class="slot-options" id="slotOptions"></div>
+          <div class="bet-input">
+            <label>投币数量</label>
+            <input type="number" id="betAmount" min="0" value="0" placeholder="0" />
+            <button type="button" id="confirmBet" class="btn-bet">确认投币</button>
+          </div>
+          <p id="currentBet" class="current-bet"></p>
+          <div id="betFeedback" class="bet-feedback"></div>
+          <div id="familyBetsPanel" class="family-bets-panel"></div>
+          <div id="allianceCreateRow"></div>
+        </section>
+
+        <section class="panel room-panel" id="roomPanel" style="display:none;">
+          <h2><span class="panel-icon">👥</span>本局玩家</h2>
+          <div id="roomPlayers" class="room-players"></div>
+          <p id="roomGoal" class="room-goal"></p>
+          <div class="room-ready-row">
+            <button type="button" id="btnReady" class="btn-secondary">准备</button>
+            <span id="roomReadyStatus"></span>
+          </div>
+          <div class="room-chat">
+            <h3>聊天</h3>
+            <div id="roomChatList" class="room-chat-list"></div>
+            <div class="room-chat-input">
+              <input type="text" id="roomChatInput" placeholder="输入消息..." maxlength="200" />
+              <button type="button" id="btnChatSend">发送</button>
+            </div>
+          </div>
+          <div class="room-host-actions" id="roomHostActions" style="display:none;">
+            <button type="button" id="btnSubmitDay" class="btn-primary">提交结算（房主）</button>
+          </div>
+        </section>
+        <section class="panel day-result-panel" id="dayResultPanel" style="display:none;">
+          <h2>本日结果（每人当日情况）</h2>
+          <div id="dayResultList"></div>
+        </section>
+        <section class="panel action-panel" id="soloActionPanel">
+          <button type="button" id="nextDay" class="btn-primary">结束本日</button>
+          <button type="button" id="newGame" class="btn-secondary">新游戏</button>
+        </section>
+        <section class="panel action-panel" id="roomActionPanel" style="display:none;">
+          <button type="button" id="btnLeaveRoom" class="btn-secondary">离开房间</button>
+        </section>
+      </section>
+
+      <!-- 页3：城市日志 -->
+      <section id="page-log" class="page">
+        <div class="page-head">
+          <h1 class="page-title">城市日志</h1>
+          <p class="page-desc">记录本城每日发生之事</p>
+        </div>
+        <section class="panel log-panel log-panel-full">
+          <div class="log-list" id="logList"></div>
+        </section>
+      </section>
+    </main>
+
+    <!-- 底部导航（移动端） -->
+    <nav class="bottom-nav" id="bottomNav">
+      <a href="#" class="bottom-link active" data-page="overview">概览</a>
+      <a href="#" class="bottom-link" data-page="daily">今日</a>
+      <a href="#" class="bottom-link" data-page="log">日志</a>
+      <a href="#" class="bottom-link" data-page="multi">多人</a>
+    </nav>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- 事件弹窗 -->
+  <div id="eventModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-box event-modal" role="dialog" aria-labelledby="eventModalTitle">
+      <h3 id="eventModalTitle" class="modal-title">事件</h3>
+      <p id="eventModalDesc" class="modal-body event-desc"></p>
+      <div id="eventModalOptions" class="event-options"></div>
+    </div>
+  </div>
+
+  <!-- 结束本日弹窗 -->
+  <div id="dayEndModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="dayEndModalTitle">
+      <h3 id="dayEndModalTitle" class="modal-title">本日已结束</h3>
+      <div id="dayEndModalBody" class="modal-body"></div>
+      <button type="button" class="modal-btn" id="dayEndModalClose">确定</button>
+    </div>
+  </div>
+
+  <!-- 设置弹窗：基础数值 -->
+  <div id="settingsModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-box settings-modal" role="dialog" aria-labelledby="settingsModalTitle">
+      <h3 id="settingsModalTitle" class="modal-title">设置 · 基础数值</h3>
+      <p class="settings-hint">以下数值在点击「新游戏」时生效；保存后下次新游戏将使用当前填写值。</p>
+          <div class="settings-presets">
+            <span class="settings-presets-label">难度预设：</span>
+            <button type="button" class="settings-preset-btn" data-preset="easy">新手小镇</button>
+            <button type="button" class="settings-preset-btn" data-preset="gambler">赌徒之城</button>
+            <button type="button" class="settings-preset-btn" data-preset="hard">怪兽实习日</button>
+          </div>
+      <div class="settings-form">
+        <label>初始硬币 <input type="number" id="settingStartCoins" min="0" step="1" /></label>
+        <label>初始属性 <input type="number" id="settingStartAttribute" min="1" step="1" /></label>
+        <label>氪金一次加属性 <input type="number" id="settingPayAttributeGain" min="0" step="1" /></label>
+        <label>选举达标属性 <input type="number" id="settingElectionAttrMin" min="0" step="1" /></label>
+        <label>第1月怪兽要求 <input type="number" id="settingMonsterFirstMonth" min="0" step="1" /></label>
+        <label>怪兽每月增加（最小） <input type="number" id="settingMonsterIncMin" min="0" step="1" /></label>
+        <label>怪兽每月增加（最大） <input type="number" id="settingMonsterIncMax" min="0" step="1" /></label>
+      </div>
+      <div class="settings-actions">
+        <button type="button" class="modal-btn btn-settings-save" id="settingsSaveBtn">保存</button>
+        <button type="button" class="modal-btn btn-secondary" id="settingsCloseBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/sounds.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
